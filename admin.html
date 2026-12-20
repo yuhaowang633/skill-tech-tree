@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>技能树管理 · 导入导出</title>
+<link rel="stylesheet" href="admin.css?v=2">
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+<main class="wrap">
+  <header class="head">
+    <div class="kicker">SKILL TREE // ARCHIVE CONSOLE</div>
+    <h1>技能树管理</h1>
+    <p class="sub">独立的导入 / 导出页面 · 主界面不提供管理入口</p>
+  </header>
+
+  <section class="grid">
+    <article class="card">
+      <div class="card-top">
+        <div>
+          <div class="card-kicker">EXPORT // 导出</div>
+          <h2>导出当前技能树</h2>
+        </div>
+        <span class="card-badge">OUT</span>
+      </div>
+      <div class="card-rule"></div>
+      <div class="active-name" id="export-name">—</div>
+      <div class="stats">
+        <div class="stat"><span class="stat-label">节点总数</span><span class="stat-value" id="stat-nodes">—</span></div>
+        <div class="stat"><span class="stat-label">已点亮</span><span class="stat-value" id="stat-lit">—</span></div>
+        <div class="stat"><span class="stat-label">平均熟练</span><span class="stat-value" id="stat-avg">—</span></div>
+      </div>
+      <p class="note">导出当前「加载中」的技能树为 JSON，包含节点、颜色、熟练度、层级、包裹与自定义动作，可直接发给别人导入。</p>
+      <button class="btn primary" id="export-btn" type="button">导出当前技能树 JSON</button>
+      <div class="status" id="export-status" aria-live="polite"></div>
+    </article>
+
+    <article class="card">
+      <div class="card-top">
+        <div>
+          <div class="card-kicker">IMPORT // 导入</div>
+          <h2>导入技能树（可多选）</h2>
+        </div>
+        <span class="card-badge">IN</span>
+      </div>
+      <div class="card-rule"></div>
+      <input id="file-input" type="file" accept=".json,application/json" multiple hidden>
+      <div class="drop-zone" id="drop-zone" tabindex="0" role="button" aria-label="选择一个或多个技能树 JSON 文件">
+        <div class="drop-title">点击选择，或把 JSON 文件拖到这里</div>
+        <div class="drop-sub">支持一次选择多条技能树 · 导入后各自进入技能树库</div>
+      </div>
+      <div class="preview" id="import-preview" hidden>
+        <div class="preview-head"><span>待导入文件</span><strong id="preview-count">0 条</strong></div>
+        <div class="preview-list" id="preview-list"></div>
+        <div class="preview-warn">每条技能树都会作为独立存档加入技能树库，导入时点亮与熟练度从 0 开始；之后每条树的进度各自保留，互不影响。</div>
+        <div class="preview-btns">
+          <button class="btn ghost" id="cancel-import-btn" type="button">取消</button>
+          <button class="btn primary" id="confirm-import-btn" type="button">确认导入</button>
+        </div>
+      </div>
+      <div class="status" id="import-status" aria-live="polite"></div>
+    </article>
+
+    <article class="card library-card">
+      <div class="card-top">
+        <div>
+          <div class="card-kicker">LIBRARY // 技能树库</div>
+          <h2>已导入的技能树</h2>
+        </div>
+        <span class="card-badge" id="library-count">0 条</span>
+      </div>
+      <div class="card-rule"></div>
+      <p class="note">每条树的进度（点亮、熟练度）独立保留。点「设为当前」决定下次打开或刷新主界面加载哪条；主界面会持续把改动写回它当前加载的那条树。</p>
+      <div class="tree-list" id="tree-list"></div>
+      <div class="library-empty" id="library-empty" hidden>技能树库还是空的，先从上方导入一份吧。</div>
+      <div class="status" id="library-status" aria-live="polite"></div>
+    </article>
+  </section>
+
+  <footer class="foot">
+    <span>存档位置：项目内 <code>.data/library.json</code>（每条技能树独立保存）</span>
+    <span>切换后打开或刷新主界面即可加载选中的技能树</span>
+  </footer>
+</main>
+<script src="admin.js?v=2"></script>
+</body>
+</html>
