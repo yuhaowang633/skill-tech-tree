@@ -23,14 +23,10 @@
     libraryStatus: $('library-status'),
   };
 
-  const isFile = location.protocol === 'file:';
-  const FILE_MSG = '当前是直接打开的本地文件（file://），无法访问本地服务。请先运行 python3 server.py，再打开 http://127.0.0.1:8773/admin.html';
-
   function friendlyError(prefix, err) {
-    if (isFile) return FILE_MSG;
     const m = err && err.message ? err.message : String(err || '');
     if (/Failed to fetch|NetworkError|Load failed/i.test(m)) {
-      return `${prefix}：无法连接本地服务，请确认 python3 server.py 仍在运行，并通过 http://127.0.0.1:8773/admin.html 打开本页`;
+      return `${prefix}：无法访问存储（本地服务未启动或浏览器禁用了本地存储）`;
     }
     return `${prefix}：${m}`;
   }
@@ -181,8 +177,7 @@
 
   async function loadLibrary() {
     try {
-      const res = await fetch('/__trees', { cache: 'no-store' });
-      const data = await res.json();
+      const data = await TreeStore.getTreeList();
       activeId = data.activeId || null;
       trees = Array.isArray(data.trees) ? data.trees : [];
       renderLibrary();
@@ -194,13 +189,8 @@
   async function activateTree(t) {
     setStatus(el.libraryStatus, '');
     try {
-      const res = await fetch('/__trees/activate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: t.id }),
-      });
-      if (!res.ok) throw new Error('服务器返回 ' + res.status);
-      activeId = t.id;
+      const data = await TreeStore.activateTree(t.id);
+      activeId = (data && data.activeId) || t.id;
       renderLibrary();
       setStatus(el.libraryStatus, `已把「${t.name}」设为当前，下次打开或刷新主界面会加载它。`, 'ok');
     } catch (err) {
@@ -211,15 +201,9 @@
   async function deleteTree(t) {
     setStatus(el.libraryStatus, '');
     try {
-      const res = await fetch('/__trees/delete', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: t.id }),
-      });
-      if (!res.ok) throw new Error('服务器返回 ' + res.status);
-      const data = await res.json();
-      activeId = data.activeId || null;
-      trees = Array.isArray(data.trees) ? data.trees : [];
+      const data = await TreeStore.deleteTree(t.id);
+      activeId = (data && data.activeId) || null;
+      trees = data && Array.isArray(data.trees) ? data.trees : [];
       renderLibrary();
       setStatus(el.libraryStatus, `已删除「${t.name}」。`, 'ok');
     } catch (err) {
@@ -230,8 +214,8 @@
   async function exportTree(t, statusNode) {
     setStatus(statusNode, '');
     try {
-      const res = await fetch(`/__save?tree=${encodeURIComponent(t.id)}`, { cache: 'no-store' });
-      const data = await res.json();
+      const res = await TreeStore.getSaveData(t.id);
+      const data = res && res.data;
       if (!data || !Array.isArray(data.nodes)) throw new Error('这条技能树没有可导出的数据');
       data.app = 'skill-tech-tree';
       data.exportedAt = Date.now();
@@ -307,13 +291,8 @@
     setStatus(el.importStatus, '正在导入…');
     try {
       const payload = { files: pendingFiles.map((f) => ({ name: f.name, data: f.data })) };
-      const res = await fetch('/__trees/import', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json().catch(() => null);
-      if (!res.ok || !data || !data.ok) throw new Error((data && data.error) || `服务器返回 ${res.status}`);
+      const data = await TreeStore.importTrees(payload.files);
+      if (!data || !data.ok) throw new Error((data && data.error) || '导入失败');
       const names = (data.imported || []).map((x) => `「${x.name}」`).join('、');
       resetImportPreview();
       await loadLibrary();
@@ -364,12 +343,5 @@
   });
   el.confirmImportBtn.addEventListener('click', doImport);
 
-  if (isFile) {
-    el.exportBtn.disabled = true;
-    setStatus(el.exportStatus, FILE_MSG, 'err');
-    setStatus(el.importStatus, FILE_MSG, 'err');
-    setStatus(el.libraryStatus, FILE_MSG, 'err');
-  } else {
-    loadLibrary();
-  }
+  loadLibrary();
 })();

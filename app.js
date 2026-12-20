@@ -1574,8 +1574,7 @@
     embedModal.classList.add('open');
     embedModal.setAttribute('aria-hidden', 'false');
     try {
-      const res = await fetch('/__trees', { cache: 'no-store' });
-      const data = await res.json();
+      const data = await TreeStore.getTreeList();
       const all = Array.isArray(data.trees) ? data.trees : [];
       embedTrees = all.filter((t) => t.id !== currentTreeId);
       if (embedOpen) renderEmbedList();
@@ -1726,8 +1725,8 @@
     const color = embedColor;
     embedConfirmBtn.disabled = true;
     try {
-      const res = await fetch(`/__save?tree=${encodeURIComponent(sourceId)}`, { cache: 'no-store' });
-      const data = await res.json();
+      const res = await TreeStore.getSaveData(sourceId);
+      const data = res && res.data;
       if (!data || !Array.isArray(data.nodes) || !Array.isArray(data.layers)) throw new Error('技能树数据无效');
       const tree = embedTreeSnapshot(data, parent, name.slice(0, 12), color);
       closeEmbedModal();
@@ -3381,19 +3380,9 @@
     saveBusy = true;
     saveDirty = false;
     try {
-      const payload = JSON.stringify(serializeState());
-      const res = await fetch(saveUrl(), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: payload,
-      });
-      if (!res.ok) saveDirty = true;
-      else {
-        try {
-          const js = await res.json();
-          if (js && js.treeId && !currentTreeId) currentTreeId = js.treeId;
-        } catch (err) { /* ignore */ }
-      }
+      const js = await TreeStore.saveTreeData(currentTreeId, serializeState());
+      if (js && js.treeId && !currentTreeId) currentTreeId = js.treeId;
+      if (js && js.ok === false && !js.missing) saveDirty = true;
     } catch (err) {
       saveDirty = true;
     } finally {
@@ -3411,13 +3400,7 @@
     }
     if (!hadPending) return;
     try {
-      const payload = JSON.stringify(serializeState());
-      fetch(saveUrl(), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: payload,
-        keepalive: true,
-      });
+      TreeStore.saveTreeData(currentTreeId, serializeState(), { keepalive: true }).catch(() => {});
       saveDirty = false;
     } catch (err) { /* ignore */ }
   }
@@ -3485,12 +3468,10 @@
   (async () => {
     let loaded = false;
     try {
-      const res = await fetch(SAVE_URL, { cache: 'no-store' });
-      if (res.ok) {
-        const tid = res.headers.get('X-Tree-Id');
-        const data = await res.json();
-        loaded = applySavedState(data);
-        if (loaded) currentTreeId = tid || null;
+      const res = await TreeStore.getSaveData();
+      if (res && res.data) {
+        loaded = applySavedState(res.data);
+        if (loaded) currentTreeId = res.treeId || null;
       }
     } catch (err) {
       loaded = false;

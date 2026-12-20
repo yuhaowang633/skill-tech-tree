@@ -1,0 +1,407 @@
+{
+  "version": 1,
+  "savedAt": 1797786915665,
+  "nodes": [
+    {
+      "id": 1,
+      "name": "降世",
+      "x": 0,
+      "y": 0,
+      "prof": 100,
+      "enough": true,
+      "color": "#f5f8ff",
+      "parents": [],
+      "sizeKind": "skill",
+      "isPack": false,
+      "isTreePack": false,
+      "packLayerId": null,
+      "actions": [
+        {
+          "id": "demo1",
+          "label": "点亮并熟练 80",
+          "type": "command",
+          "body": "lit; prof 80; color white; toast 降世已点亮至 80%"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "灵息法",
+      "x": 0,
+      "y": -350,
+      "prof": 70,
+      "enough": true,
+      "color": "#fbbf24",
+      "parents": [
+        1
+      ],
+      "sizeKind": "skill",
+      "isPack": false,
+      "isTreePack": false,
+      "packLayerId": null,
+      "actions": [
+        {
+          "id": "demo2",
+          "label": "呼吸练习 +5",
+          "type": "script",
+          "body": "api.setProf(Math.min(100, api.node.prof + 5)); api.toast('吐纳一次：熟练度 ' + Math.round(api.node.prof) + '%');"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "符文学系",
+      "x": -340,
+      "y": -310,
+      "prof": 0,
+      "enough": true,
+      "color": "#fbbf24",
+      "parents": [
+        1
+      ],
+      "sizeKind": "skill",
+      "isPack": true,
+      "isTreePack": false,
+      "packLayerId": 2,
+      "actions": []
+    },
+    {
+      "id": 4,
+      "name": "量子感知",
+      "x": 350,
+      "y": -290,
+      "prof": 78,
+      "enough": true,
+      "color": "#a78bfa",
+      "parents": [
+        1
+      ],
+      "sizeKind": "skill",
+      "isPack": false,
+      "isTreePack": false,
+      "packLayerId": null,
+      "actions": []
+    },
+    {
+      "id": 5,
+      "name": "以太视界",
+      "x": 620,
+      "y": -600,
+      "prof": 24,
+      "enough": false,
+      "color": "#60a5fa",
+      "parents": [
+        4
+      ],
+      "sizeKind": "skill",
+      "isPack": false,
+      "isTreePack": false,
+      "packLayerId": null,
+      "actions": [
+        {
+          "id": "demo4",
+          "label": "打开学习资料",
+          "type": "link",
+          "body": "https://developer.mozilla.org/zh-CN/"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "铭文阵列",
+      "x": -560,
+      "y": -640,
+      "prof": 12,
+      "enough": false,
+      "color": "#bfc7d6",
+      "parents": [
+        10
+      ],
+      "sizeKind": "skill",
+      "isPack": false,
+      "isTreePack": false,
+      "packLayerId": null,
+      "actions": []
+    },
+    {
+      "id": 7,
+      "name": "星轨引擎",
+      "x": -60,
+      "y": -650,
+      "prof": 45,
+      "enough": true,
+      "color": "#a78bfa",
+      "parents": [
+        10,
+        4
+      ],
+      "sizeKind": "skill",
+      "isPack": false,
+      "isTreePack": false,
+      "packLayerId": null,
+      "actions": []
+    },
+    {
+      "id": 8,
+      "name": "灵息共鸣",
+      "x": 200,
+      "y": -1010,
+      "prof": 72,
+      "enough": true,
+      "color": "#f87171",
+      "parents": [
+        2,
+        4
+      ],
+      "sizeKind": "skill",
+      "isPack": false,
+      "isTreePack": false,
+      "packLayerId": null,
+      "actions": []
+    },
+    {
+      "id": 16,
+      "name": "星海远征",
+      "x": -294.8275200514976,
+      "y": -95.79526825623373,
+      "prof": 0,
+      "enough": true,
+      "color": "#a78bfa",
+      "parents": [
+        1
+      ],
+      "sizeKind": "skill",
+      "isPack": true,
+      "isTreePack": true,
+      "packLayerId": 3,
+      "actions": []
+    },
+    {
+      "id": 9,
+      "name": "吐纳",
+      "x": 0,
+      "y": -540,
+      "prof": 80,
+      "enough": true,
+      "color": "#60a5fa",
+      "parents": [
+        2
+      ],
+      "sizeKind": "sub",
+      "isPack": false,
+      "isTreePack": false,
+      "packLayerId": null,
+      "actions": []
+    },
+    {
+      "id": 11,
+      "name": "周天",
+      "x": 165,
+      "y": -445,
+      "prof": 55,
+      "enough": true,
+      "color": "#a78bfa",
+      "parents": [
+        2
+      ],
+      "sizeKind": "sub",
+      "isPack": false,
+      "isTreePack": false,
+      "packLayerId": null,
+      "actions": []
+    },
+    {
+      "id": 12,
+      "name": "凝神",
+      "x": -165,
+      "y": -445,
+      "prof": 18,
+      "enough": false,
+      "color": "#bfc7d6",
+      "parents": [
+        2
+      ],
+      "sizeKind": "sub",
+      "isPack": false,
+      "isTreePack": false,
+      "packLayerId": null,
+      "actions": []
+    },
+    {
+      "id": 3,
+      "name": "符文解析",
+      "x": -340,
+      "y": -310,
+      "prof": 88,
+      "enough": true,
+      "color": "#60a5fa",
+      "parents": [
+        1
+      ],
+      "sizeKind": "skill",
+      "isPack": false,
+      "isTreePack": false,
+      "packLayerId": null,
+      "actions": [
+        {
+          "id": "demo3",
+          "label": "点亮并设色",
+          "type": "command",
+          "body": "lit; prof 90; color blue; toast 符文解析已执行"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "name": "脉冲回路",
+      "x": -340,
+      "y": -620,
+      "prof": 64,
+      "enough": true,
+      "color": "#fbbf24",
+      "parents": [
+        3
+      ],
+      "sizeKind": "skill",
+      "isPack": false,
+      "isTreePack": false,
+      "packLayerId": null,
+      "actions": []
+    },
+    {
+      "id": 14,
+      "name": "启航",
+      "x": 0,
+      "y": 0,
+      "prof": 0,
+      "enough": false,
+      "color": "#f5f8ff",
+      "parents": [],
+      "sizeKind": "skill",
+      "isPack": false,
+      "isTreePack": false,
+      "packLayerId": null,
+      "actions": []
+    },
+    {
+      "id": 15,
+      "name": "星图绘制",
+      "x": 0,
+      "y": -310,
+      "prof": 0,
+      "enough": false,
+      "color": "#60a5fa",
+      "parents": [
+        14
+      ],
+      "sizeKind": "skill",
+      "isPack": false,
+      "isTreePack": false,
+      "packLayerId": null,
+      "actions": [
+        {
+          "id": "a1",
+          "label": "试试动作",
+          "type": "command",
+          "body": "toast 星海指令"
+        }
+      ]
+    }
+  ],
+  "layers": [
+    {
+      "id": 0,
+      "depth": 0,
+      "parentLayerId": null,
+      "anchorId": null,
+      "crumbName": null,
+      "isPackLayer": false,
+      "ownerId": null,
+      "nodeIds": [
+        1,
+        2,
+        10,
+        4,
+        5,
+        6,
+        7,
+        8,
+        16
+      ],
+      "redirects": [],
+      "cam": null,
+      "camT": null,
+      "camLog": 0
+    },
+    {
+      "id": 1,
+      "depth": 1,
+      "parentLayerId": 0,
+      "anchorId": 2,
+      "crumbName": null,
+      "isPackLayer": false,
+      "ownerId": null,
+      "nodeIds": [
+        2,
+        9,
+        11,
+        12
+      ],
+      "redirects": [],
+      "cam": null,
+      "camT": null,
+      "camLog": 0
+    },
+    {
+      "id": 2,
+      "depth": 1,
+      "parentLayerId": 0,
+      "anchorId": 3,
+      "crumbName": "符文学系",
+      "isPackLayer": true,
+      "ownerId": 10,
+      "nodeIds": [
+        3,
+        13
+      ],
+      "redirects": [
+        {
+          "nodeId": 6,
+          "originalParentIds": [
+            3
+          ]
+        },
+        {
+          "nodeId": 7,
+          "originalParentIds": [
+            3,
+            4
+          ]
+        }
+      ],
+      "cam": null,
+      "camT": null,
+      "camLog": 0
+    },
+    {
+      "id": 3,
+      "depth": 1,
+      "parentLayerId": 0,
+      "anchorId": 14,
+      "crumbName": "星海远征",
+      "isPackLayer": true,
+      "ownerId": 16,
+      "nodeIds": [
+        14,
+        15
+      ],
+      "redirects": [],
+      "cam": null,
+      "camT": null,
+      "camLog": 0
+    }
+  ],
+  "stack": [
+    0
+  ]
+}
