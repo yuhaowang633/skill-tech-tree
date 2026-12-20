@@ -64,6 +64,30 @@ python3 examples/example_tree.py --import      # 生成并导入示例小树
 python3 examples/tree_builder.py stats trees/math-from-kindergarten-to-higher.json
 ```
 
+
+## 静态网页部署（无需后端）
+
+本项目同时支持**纯静态部署**（GitHub Pages、Cloudflare Pages、Netlify、任意静态空间），不需要运行 `server.py`：
+
+- 直接把仓库根目录作为静态站点发布即可：
+  - 主界面：`https://<你的域名>/`（入口 `index.html`）
+  - 管理页：`https://<你的域名>/admin.html`
+- `store.js` 会自动检测环境：
+  - 有 `server.py` 后端时（本地 `python3 server.py`）：数据写入项目内 `.data/library.json`；
+  - 纯静态托管时：数据保存在当前浏览器的 IndexedDB（不可用时退回 localStorage）。
+- 首次打开静态站点会自动内置并加载三棵示例树：`示例技能树`、`厨房入门（建树示例）`、`数学·从启蒙到高等（究极细化）`（来自 `trees/` 目录，默认加载数学树）。
+- 静态模式下管理页的导入、导出、多选导入、设为当前、删除都照常工作；每棵树的进度独立保存在当前浏览器。换设备/分享给别人时，用管理页「导出」下载 JSON 再「导入」即可。
+- 背景贴图缓存（`.cache/sprites`）在静态托管下会自动退回内存贴图，无需服务器接口。
+
+本地模拟静态部署（不启动后端）：
+
+```bash
+python3 -m http.server 8080 --directory .
+# 打开 http://127.0.0.1:8080/ 和 http://127.0.0.1:8080/admin.html
+```
+
+GitHub Pages：在仓库 **Settings → Pages** 选择 `Deploy from a branch` → `main` / `/ (root)`，保存后访问 `https://<用户名>.github.io/skill-tech-tree/`。
+
 ## 运行
 
 需要 Python 3（无需安装依赖）：
@@ -86,13 +110,14 @@ index.html      主界面（科技树）
 style.css       主界面样式
 app.js          节点、相机、渲染、交互、层级、打包/嵌入、动作、存档
 scene.js        背景代码碎片场景与贴图缓存
+store.js        双模式存储层：本地 server.py 后端 / 静态浏览器 IndexedDB
 admin.html      管理页（导入导出 / 技能树库）
 admin.css       管理页样式
 admin.js        管理页逻辑
-server.py       本地 HTTP 服务：静态文件、贴图缓存、多技能树库读写
-examples/       用代码创建技能树的工具库与案例（tree_builder.py / example_tree.py / math_tree.py）
+server.py       可选后端：本地 HTTP 服务、贴图缓存、多技能树库读写
+examples/       用代码创建技能树的工具库与案例（tree_builder.py / example_tree.py / math_tree.py / math_nodes_*.py）
 docs/           AUTHORING.md：给其他 AI / agent 的建树指南
-trees/          生成的技能树 JSON（数学树、示例小树）
+trees/          生成的技能树 JSON（数学树、示例小树、静态模式内置示例）
 LICENSE         GNU AGPL v3.0
 ```
 
