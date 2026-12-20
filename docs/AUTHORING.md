@@ -6,7 +6,7 @@
 完整可运行案例：
 
 - 最小案例：[examples/example_tree.py](../examples/example_tree.py)（9 个节点的「厨房入门」）
-- 完整案例：[examples/math_tree.py](../examples/math_tree.py)（171 个节点、395 条依赖，从幼儿园到高等数学）
+- 完整案例：[examples/math_tree.py](../examples/math_tree.py)（543 个节点、1185 条依赖，从幼儿园到高等数学）
 - 生成结果：[trees/math-from-kindergarten-to-higher.json](../trees/math-from-kindergarten-to-higher.json)、[trees/example-kitchen-tree.json](../trees/example-kitchen-tree.json)
 
 ---
