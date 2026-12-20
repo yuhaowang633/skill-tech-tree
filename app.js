@@ -1895,8 +1895,21 @@
     cam = layer.cam;
     camT = layer.camT;
     camLog = layer.camLog;
-    clampCam(camT);
-    clampCam(cam);
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const n of layer.nodes) {
+      if (n.x < minX) minX = n.x;
+      if (n.x > maxX) maxX = n.x;
+      if (n.y < minY) minY = n.y;
+      if (n.y > maxY) maxY = n.y;
+    }
+    const bw = (maxX - minX) + 300;
+    const bh = (maxY - minY) + 300;
+    if (layer.nodes.length > 1 && (bw > W - 60 || bh > H - 140)) {
+      fitCameraToLayer();
+    } else {
+      clampCam(camT);
+      clampCam(cam);
+    }
     renderLayerBar();
     scheduleSave();
   }
@@ -3207,6 +3220,7 @@
         sizeKind: nd.sizeKind,
         isPack: !!nd.isPack,
         isTreePack: !!nd.isTreePack,
+        isContainer: !!nd.isContainer,
         packLayerId: nd.packLayer ? nd.packLayer.id : null,
         actions: (nd.actions || []).map((a) => ({ id: a.id, label: a.label, type: a.type, body: a.body })),
       });
@@ -3275,6 +3289,7 @@
         sizeKind: nd.sizeKind === 'sub' ? 'sub' : 'skill',
         isPack: !!nd.isPack,
         isTreePack: !!nd.isTreePack,
+        isContainer: !!nd.isContainer,
         packLayer: null,
         _packLayerId: nd.packLayerId ?? null,
         bornAt: t - 100000,
