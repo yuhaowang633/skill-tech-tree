@@ -23,6 +23,18 @@
     libraryStatus: $('library-status'),
   };
 
+  const isFile = location.protocol === 'file:';
+  const FILE_MSG = '当前是直接打开的本地文件（file://），无法访问本地服务。请先运行 python3 server.py，再打开 http://127.0.0.1:8773/admin.html';
+
+  function friendlyError(prefix, err) {
+    if (isFile) return FILE_MSG;
+    const m = err && err.message ? err.message : String(err || '');
+    if (/Failed to fetch|NetworkError|Load failed/i.test(m)) {
+      return `${prefix}：无法连接本地服务，请确认 python3 server.py 仍在运行，并通过 http://127.0.0.1:8773/admin.html 打开本页`;
+    }
+    return `${prefix}：${m}`;
+  }
+
   let activeId = null;
   let trees = [];
   let pendingFiles = [];
@@ -175,7 +187,7 @@
       trees = Array.isArray(data.trees) ? data.trees : [];
       renderLibrary();
     } catch (err) {
-      setStatus(el.libraryStatus, '读取技能树库失败：' + err.message, 'err');
+      setStatus(el.libraryStatus, friendlyError('读取技能树库失败', err), 'err');
     }
   }
 
@@ -234,7 +246,7 @@
       setTimeout(() => URL.revokeObjectURL(url), 1500);
       setStatus(statusNode, `已导出「${t.name}」：${data.nodes.length} 个节点`, 'ok');
     } catch (err) {
-      setStatus(statusNode, '导出失败：' + err.message, 'err');
+      setStatus(statusNode, friendlyError('导出失败', err), 'err');
     }
   }
 
@@ -308,7 +320,7 @@
       setStatus(el.importStatus, `已导入 ${names}，已加入下方技能树库。点「设为当前」决定下次加载哪条。`, 'ok');
     } catch (err) {
       el.confirmImportBtn.disabled = false;
-      setStatus(el.importStatus, '导入失败：' + (err && err.message ? err.message : '写入失败'), 'err');
+      setStatus(el.importStatus, friendlyError('导入失败', err), 'err');
     }
   }
 
@@ -352,5 +364,12 @@
   });
   el.confirmImportBtn.addEventListener('click', doImport);
 
-  loadLibrary();
+  if (isFile) {
+    el.exportBtn.disabled = true;
+    setStatus(el.exportStatus, FILE_MSG, 'err');
+    setStatus(el.importStatus, FILE_MSG, 'err');
+    setStatus(el.libraryStatus, FILE_MSG, 'err');
+  } else {
+    loadLibrary();
+  }
 })();
