@@ -2,7 +2,7 @@
   'use strict';
 
   const TAU = Math.PI * 2;
-  const ZOOM_MIN = 0.08;
+  const ZOOM_MIN = 0.04;
   const ZOOM_MAX = 3.0;
 
   // 世界边界：初始就 3600×2400，之后跟着整棵树的范围自动外扩
@@ -2171,6 +2171,32 @@
 
   // ---------- 连线绘制 ----------
   function drawEdges(now, k, t) {
+    if (k < 0.28) {
+      // 远景：把所有依赖线合并成两条路径一次描边，保证超大知识树流畅
+      const dimPath = new Path2D();
+      const litPath = new Path2D();
+      for (const n of layer.nodes) {
+        if (!n.parents.length) continue;
+        const cs = screenOf(n, k);
+        for (const p of n.parents) {
+          if (!layer.set.has(p)) continue;
+          const ps = screenOf(p, k);
+          const target = (p.enough || n.enough) ? litPath : dimPath;
+          target.moveTo(ps.x, ps.y);
+          target.lineTo(cs.x, cs.y);
+        }
+      }
+      nctx.save();
+      nctx.lineCap = 'round';
+      nctx.strokeStyle = 'rgba(130, 165, 225, 0.26)';
+      nctx.lineWidth = 0.8;
+      nctx.stroke(dimPath);
+      nctx.strokeStyle = 'rgba(215, 235, 255, 0.5)';
+      nctx.lineWidth = 1.1;
+      nctx.stroke(litPath);
+      nctx.restore();
+      return;
+    }
     for (const n of layer.nodes) {
       if (!n.parents.length) continue;
       const cs = screenOf(n, k);
