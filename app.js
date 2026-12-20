@@ -342,7 +342,7 @@
     deriveSelect.disabled = !menuNode.enough;
     const anchorLocked = layer.depth > 0 && isAnchor(menuNode) && !layer.isPackLayer;
     enterBtn.disabled = anchorLocked;
-    enterBtn.title = anchorLocked ? '当前已在它的内部' : '';
+    enterBtn.title = anchorLocked ? '当前已在它的内部' : '进入内部（也可以双击节点）';
     const packN = collectSubtree(menuNode).length;
     packBtn.disabled = packN <= 1;
     packBtn.title = packN <= 1 ? '没有可打包的分支' : `打包「${menuNode.name}」及其 ${packN - 1} 个分支节点`;
@@ -3061,10 +3061,16 @@
 
   // ---------- 交互 ----------
   let drag = null;
+  let lastClickNode = null;
+  let lastClickTime = 0;
 
   nodeCanvas.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     const hit = hitTest(e);
+    if (hit.kind !== 'node' || packSel.active) {
+      lastClickNode = null;
+      lastClickTime = 0;
+    }
     if (packSel.active) {
       if (hit.kind === 'node') {
         togglePackNode(hit.node);
@@ -3137,10 +3143,21 @@
     if (!layer.merge.active && mode === 'node' && e.type === 'pointerup' && hit.kind === 'node') {
       if (hit.node.isPack) {
         pushPackLayer(hit.node);
-      } else if (menuOpen && menuNode === hit.node) {
-        closeMenu();
       } else {
-        openMenu(hit.node);
+        const now = performance.now();
+        if (lastClickNode === hit.node && now - lastClickTime < 380) {
+          // 双击节点：直接进入内部
+          lastClickNode = null;
+          lastClickTime = 0;
+          closeMenu();
+          const locked = layer.depth > 0 && isAnchor(hit.node) && !layer.isPackLayer;
+          if (!locked) pushLayer(hit.node);
+        } else {
+          lastClickNode = hit.node;
+          lastClickTime = now;
+          if (menuOpen && menuNode === hit.node) closeMenu();
+          else openMenu(hit.node);
+        }
       }
     }
     if (mode === 'pan') scheduleSave(500);
