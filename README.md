@@ -42,7 +42,9 @@
 仓库 `trees/` 下附带可直接导入的技能树 JSON：
 
 - `trees/math-from-kindergarten-to-higher.json`：**《数学：从幼儿园到高等数学》**，898 个知识点、1859 条依赖关系，覆盖幼儿园（数数、比较、分类、图形、时间、货币）、小学（数与运算、分数小数百分数、几何、统计）、初中（有理数、整式分式、方程函数、几何证明、概率）、高中（集合函数、三角、数列、向量、圆锥曲线、导数积分、计数概率）到大学（数学分析、线性代数、概率统计、离散数学与数学基础），全部从「数学启蒙」按正确前置依赖生长，所有节点初始未点亮，可像打怪升级一样从零开始学习。
+- `trees/math-organized-edition.json`：**《数学·从启蒙到高等（章节整理版）》**，与 898 知识点版内容完全一致，但按「阶段 → 章节 → 知识点」三层嵌套收纳：主界面只显示 `数学启蒙 → 幼儿数学 → 小学数学 → 初中数学 → 高中数学 → 大学数学` 6 个节点，进入阶段看到 4–9 个章节（网格排布），再进入章节看到该章节的全部知识点及其章节内依赖连线（全部 897 个知识点恰好收录一次，完整前置关系仍保存在各知识点 `parents` 中）。
 - `trees/example-kitchen-tree.json`：一个 9 节点的「厨房入门」小示例，演示动作、合并前置与自动排版。
+- `trees/showcase-sample.json`：静态模式内置的展示用示例树（含内部层、包裹、合并、动作与嵌入树）。
 
 导入方式：打开管理页 <http://127.0.0.1:8773/admin.html> 导入对应 JSON 并「设为当前」，或在命令行执行：
 
@@ -57,6 +59,7 @@ python3 examples/tree_builder.py import trees/math-from-kindergarten-to-higher.j
 - [examples/tree_builder.py](examples/tree_builder.py)：仅依赖 Python 标准库的建树工具（`TreeBuilder` 校验依赖环/可达性、自动分层排版、生成 JSON、命令行 validate/stats/import）。
 - [examples/example_tree.py](examples/example_tree.py)：最小建树案例（9 节点）。
 - [examples/math_tree.py](examples/math_tree.py)：完整案例——用代码定义 898 个数学知识点与 1859 条依赖并生成上面的数学技能树（知识点数据按阶段拆在 `examples/math_nodes_kp.py`、`math_nodes_j.py`、`math_nodes_h.py`、`math_nodes_u.py`，共 84 层、1859 条依赖，从幼儿园 38 个、小学 157 个、初中 218 个、高中 241 个到大学 243 个）。
+- [examples/math_tree_organized.py](examples/math_tree_organized.py)：章节整理版生成脚本，演示如何用代码构造多层级嵌套技能树（主树层 / 阶段层 / 章层，44 个层级、941 个节点，含 897 个知识点）。
 
 ```bash
 python3 examples/math_tree.py                  # 重新生成并校验数学树 JSON
@@ -75,7 +78,7 @@ python3 examples/tree_builder.py stats trees/math-from-kindergarten-to-higher.js
 - `store.js` 会自动检测环境：
   - 有 `server.py` 后端时（本地 `python3 server.py`）：数据写入项目内 `.data/library.json`；
   - 纯静态托管时：数据保存在当前浏览器的 IndexedDB（不可用时退回 localStorage）。
-- 首次打开静态站点会自动内置并加载三棵示例树：`示例技能树`、`厨房入门（建树示例）`、`数学·从启蒙到高等（究极细化）`（来自 `trees/` 目录，默认加载数学树）。
+- 首次打开静态站点会自动内置并加载四棵技能树：`示例技能树`、`厨房入门（建树示例）`、`数学·从启蒙到高等（究极细化）`、`数学·从启蒙到高等（章节整理版）`（来自 `trees/` 目录，默认加载章节整理版；详情版也保留可切换）。
 - 静态模式下管理页的导入、导出、多选导入、设为当前、删除都照常工作；每棵树的进度独立保存在当前浏览器。换设备/分享给别人时，用管理页「导出」下载 JSON 再「导入」即可。
 - 背景贴图缓存（`.cache/sprites`）在静态托管下会自动退回内存贴图，无需服务器接口。
 

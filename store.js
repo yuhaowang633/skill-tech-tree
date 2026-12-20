@@ -14,7 +14,8 @@
   const SEEDS = [
     { path: 'trees/showcase-sample.json', name: '示例技能树', keepProgress: true },
     { path: 'trees/example-kitchen-tree.json', name: '厨房入门（建树示例）', keepProgress: false },
-    { path: 'trees/math-from-kindergarten-to-higher.json', name: '数学·从启蒙到高等（究极细化）', keepProgress: false, active: true },
+    { path: 'trees/math-from-kindergarten-to-higher.json', name: '数学·从启蒙到高等（究极细化）', keepProgress: false },
+    { path: 'trees/math-organized-edition.json', name: '数学·从启蒙到高等（章节整理版）', keepProgress: false, active: true },
   ];
 
   let mode = null;
@@ -45,7 +46,7 @@
     for (const nd of copy.nodes || []) {
       if (!nd || typeof nd !== 'object') continue;
       nd.prof = 0;
-      nd.enough = !!nd.isPack;
+      nd.enough = !!nd.isPack || !!nd.isContainer;
     }
     copy.stack = [0];
     for (const L of copy.layers || []) {

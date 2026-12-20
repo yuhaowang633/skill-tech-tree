@@ -47,7 +47,7 @@ def reset_for_import(data):
         if not isinstance(nd, dict):
             continue
         nd['prof'] = 0
-        nd['enough'] = bool(nd.get('isPack'))
+        nd['enough'] = bool(nd.get('isPack') or nd.get('isContainer'))
     copy_data['stack'] = [0]
     for L in copy_data.get('layers', []):
         if not isinstance(L, dict):
