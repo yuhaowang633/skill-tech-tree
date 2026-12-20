@@ -5,11 +5,13 @@
   const ZOOM_MIN = 0.04;
   const ZOOM_MAX = 3.0;
 
-  // 世界边界：初始就 3600×2400，之后跟着整棵树的范围自动外扩
-  const BASE_WORLD = { l: -1800, r: 1800, t: -1200, b: 1200 };
-  const WORLD_PAD = 260;
-  const NODE_REACH = 210;
-  let world = { ...BASE_WORLD };
+  // 世界边界：自适应当前层级里节点占用的范围（只框住当前看到的这棵树，随层级/增删伸缩）
+  const WORLD_PAD = 130;
+  const BIG_REACH = 145;
+  const SUB_REACH = 100;
+  const MIN_WORLD_W = 760;
+  const MIN_WORLD_H = 560;
+  let world = { l: -380, r: 380, t: -280, b: 280 };
 
   // 节点层的轻微视差：背景是 340/220，这里只跟一点点
   const PARALLAX_X = 40;
@@ -157,19 +159,25 @@
     scheduleSave();
   }
 
-  // 按整棵树占用的范围重新计算边界，只会扩不会缩到初始大小以下
+  // 按当前层级实际节点范围重新计算边界，可收可放
   function updateWorldBounds() {
-    const next = { ...BASE_WORLD };
-    for (const L of allLayers) {
-      for (const n of L.nodes) {
-        next.l = Math.min(next.l, n.x - NODE_REACH - WORLD_PAD);
-        next.r = Math.max(next.r, n.x + NODE_REACH + WORLD_PAD);
-        next.t = Math.min(next.t, n.y - NODE_REACH - WORLD_PAD);
-        next.b = Math.max(next.b, n.y + NODE_REACH + WORLD_PAD);
-      }
+    if (!layer || !W || !H) return;
+    let l = Infinity, r = -Infinity, t = Infinity, b = -Infinity;
+    const anchor = layer.nodes[0];
+    for (const n of layer.nodes) {
+      const big = n === anchor || n.sizeKind === 'skill' || n.isPack;
+      const reach = (big ? BIG_REACH : SUB_REACH) + WORLD_PAD;
+      if (n.x - reach < l) l = n.x - reach;
+      if (n.x + reach > r) r = n.x + reach;
+      if (n.y - reach < t) t = n.y - reach;
+      if (n.y + reach > b) b = n.y + reach;
     }
-    if (next.l === world.l && next.r === world.r && next.t === world.t && next.b === world.b) return;
-    world = next;
+    if (!isFinite(l)) return;
+    const cx = (l + r) / 2, cy = (t + b) / 2;
+    if (r - l < MIN_WORLD_W) { l = cx - MIN_WORLD_W / 2; r = cx + MIN_WORLD_W / 2; }
+    if (b - t < MIN_WORLD_H) { t = cy - MIN_WORLD_H / 2; b = cy + MIN_WORLD_H / 2; }
+    if (l === world.l && r === world.r && t === world.t && b === world.b) return;
+    world = { l, r, t, b };
     Fragments.setWorld(world.l, world.r, world.t, world.b);
     camT.scale = clamp(camT.scale, minZoom(), ZOOM_MAX);
     clampCam(camT);
@@ -178,7 +186,9 @@
 
   // ---------- 相机 ----------
   function minZoom() {
-    return Math.max(ZOOM_MIN, Math.min(W / (world.r - world.l), H / (world.b - world.t)));
+    if (!W || !H) return ZOOM_MIN;
+    const fit = Math.min(W / (world.r - world.l), H / (world.b - world.t));
+    return Math.max(ZOOM_MIN, fit * 0.6);
   }
 
   function clampCam(c) {
@@ -1895,6 +1905,7 @@
     cam = layer.cam;
     camT = layer.camT;
     camLog = layer.camLog;
+    updateWorldBounds();
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
     for (const n of layer.nodes) {
       if (n.x < minX) minX = n.x;
@@ -1929,6 +1940,7 @@
     cam = layer.cam;
     camT = layer.camT;
     camLog = layer.camLog;
+    updateWorldBounds();
     if (layer.owner && layer.owner.isTreePack) {
       fitCameraToLayer();
     } else {
@@ -1957,6 +1969,7 @@
     cam = layer.cam;
     camT = layer.camT;
     camLog = layer.camLog;
+    updateWorldBounds();
     clampCam(camT);
     clampCam(cam);
     renderLayerBar();
