@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>技能科技树</title>
+<link rel="stylesheet" href="style.css?v=10">
+</head>
+<body>
+<canvas id="scene"></canvas>
+<canvas id="node-layer"></canvas>
+
+<div id="node-menu" class="node-menu" aria-hidden="true">
+  <div class="menu-frame">
+    <div class="menu-glow"></div>
+    <div class="menu-scan"></div>
+    <div class="menu-head st1">
+      <div class="menu-head-text">
+        <div class="menu-kicker" id="menu-kicker">SKILL NODE // 01</div>
+        <div class="menu-title" id="menu-title">降世</div>
+        <div class="menu-parent" id="menu-parent"></div>
+      </div>
+      <button class="menu-close" id="menu-close" type="button" aria-label="关闭">✕</button>
+    </div>
+    <div class="menu-rule st2"></div>
+    <div class="menu-row st3">
+      <div class="menu-label">状态</div>
+      <button class="lit-toggle" id="lit-toggle" type="button">
+        <span class="lit-dot"></span>
+        <span class="lit-text" id="lit-text">未点亮</span>
+        <span class="lit-switch"><i></i></span>
+      </button>
+    </div>
+    <div class="menu-row st4">
+      <div class="menu-label">色彩</div>
+      <div class="swatches" id="swatches"></div>
+    </div>
+    <div class="menu-row st5">
+      <div class="menu-label">推演</div>
+      <div class="derive-group">
+        <button class="derive-btn" id="derive-btn" type="button" disabled>
+          <span class="derive-glyph"></span>
+          <span>推演新节点</span>
+        </button>
+        <button class="derive-select" id="derive-select" type="button" title="选择其他节点进行合并推演">
+          <span>⊕</span>
+          <span>合并</span>
+        </button>
+      </div>
+    </div>
+    <div class="menu-row st6">
+      <div class="menu-label">展开</div>
+      <button class="enter-btn" id="enter-btn" type="button">
+        <span class="enter-glyph"></span>
+        <span>进入内部</span>
+      </button>
+    </div>
+    <div class="menu-row st7">
+      <div class="menu-label">打包</div>
+      <div class="derive-group">
+        <button class="pack-btn" id="pack-btn" type="button" disabled>
+          <span class="pack-glyph"><i></i><i></i></span>
+          <span>打包分支</span>
+          <span class="pack-count" id="pack-count"></span>
+        </button>
+        <button class="derive-select" id="pack-select" type="button" disabled title="自选分叉进行打包">自选</button>
+      </div>
+    </div>
+    <div class="menu-row st8">
+      <div class="menu-label">嵌入</div>
+      <button class="embed-btn" id="embed-btn" type="button">
+        <span class="embed-glyph"></span>
+        <span>嵌入整棵技能树</span>
+      </button>
+    </div>
+    <div class="menu-row st9">
+      <div class="menu-label">动作</div>
+      <button class="action-btn" id="action-btn" type="button">
+        <span class="action-glyph"></span>
+        <span>指令与动作</span>
+        <span class="action-count" id="action-count"></span>
+      </button>
+    </div>
+    <div class="menu-row st10">
+      <div class="menu-label">删除</div>
+      <button class="delete-btn" id="delete-btn" type="button">
+        <span class="delete-glyph"></span>
+        <span>删除节点</span>
+      </button>
+    </div>
+    <div class="menu-foot st11">
+      <span class="menu-prof" id="menu-prof">熟练度 0%</span>
+      <span class="menu-note">ESC / 点击外部关闭</span>
+    </div>
+  </div>
+</div>
+
+<div id="derive-modal" class="derive-modal" aria-hidden="true">
+  <div class="derive-card" id="derive-card" role="dialog" aria-modal="true" aria-labelledby="derive-title">
+    <div class="menu-glow"></div>
+    <div class="menu-scan"></div>
+    <div class="menu-head st1">
+      <div class="menu-head-text">
+        <div class="menu-kicker">PROJECTION // NEW NODE</div>
+        <div class="menu-title" id="derive-title">推演新节点</div>
+        <div class="derive-from" id="derive-from">从「降世」向前推演</div>
+      </div>
+      <button class="menu-close" id="derive-close" type="button" aria-label="关闭">✕</button>
+    </div>
+    <div class="menu-rule st2"></div>
+    <div class="derive-field st3" id="derive-field">
+      <label class="menu-label" for="derive-name">名称</label>
+      <input id="derive-name" class="derive-input" type="text" maxlength="12" autocomplete="off" spellcheck="false" placeholder="输入新技能名称">
+    </div>
+    <div class="menu-row st4" id="derive-color-row">
+      <div class="menu-label">色彩</div>
+      <div class="swatches" id="derive-swatches"></div>
+    </div>
+    <div class="delete-box st3" id="delete-box" hidden>
+      <div class="delete-summary" id="delete-summary"></div>
+      <button class="delete-toggle" id="delete-toggle" type="button">
+        <span id="delete-toggle-text">查看影响详情</span><i id="delete-toggle-arrow">▾</i>
+      </button>
+      <div class="delete-list" id="delete-list"></div>
+    </div>
+    <div class="derive-actions st5">
+      <button class="derive-cancel" id="derive-cancel" type="button">取消</button>
+      <button class="derive-confirm" id="derive-confirm" type="button" disabled>启动推演</button>
+    </div>
+  </div>
+</div>
+
+<div id="action-modal" class="derive-modal action-modal" aria-hidden="true">
+  <div class="derive-card action-card" id="action-card" role="dialog" aria-modal="true" aria-labelledby="action-title">
+    <div class="menu-glow"></div>
+    <div class="menu-scan"></div>
+    <div class="menu-head st1">
+      <div class="menu-head-text">
+        <div class="menu-kicker" id="action-kicker">NODE ACTIONS // 指令</div>
+        <div class="menu-title" id="action-title">节点动作</div>
+        <div class="derive-from" id="action-from">给节点添加指令、脚本或链接</div>
+      </div>
+      <button class="menu-close" id="action-close" type="button" aria-label="关闭">✕</button>
+    </div>
+    <div class="menu-rule st2"></div>
+    <div class="action-list" id="action-list"></div>
+    <div class="action-empty" id="action-empty">还没有动作，点击下方按钮添加一个</div>
+    <button class="action-add-btn" id="action-add-btn" type="button">＋ 添加动作</button>
+    <div class="action-editor" id="action-editor" hidden>
+      <div class="derive-field">
+        <label class="menu-label" for="action-label">名称</label>
+        <input id="action-label" class="derive-input" type="text" maxlength="16" autocomplete="off" placeholder="例如：打开参考文档">
+      </div>
+      <div class="menu-row">
+        <div class="menu-label">类型</div>
+        <div class="action-types" id="action-types">
+          <button class="action-type active" data-type="command" type="button">指令</button>
+          <button class="action-type" data-type="link" type="button">链接</button>
+          <button class="action-type" data-type="script" type="button">脚本</button>
+        </div>
+      </div>
+      <div class="derive-field">
+        <label class="menu-label" for="action-body" id="action-body-label">指令内容</label>
+        <textarea id="action-body" class="derive-input action-body" rows="3" autocomplete="off" spellcheck="false"></textarea>
+        <div class="action-hint" id="action-hint"></div>
+      </div>
+      <div class="derive-actions action-editor-actions">
+        <button class="derive-cancel" id="action-edit-cancel" type="button">取消</button>
+        <button class="derive-confirm" id="action-save" type="button">保存动作</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="embed-modal" class="derive-modal embed-modal" aria-hidden="true">
+  <div class="derive-card embed-card" id="embed-card" role="dialog" aria-modal="true" aria-labelledby="embed-title">
+    <div class="menu-glow"></div>
+    <div class="menu-scan"></div>
+    <div class="menu-head st1">
+      <div class="menu-head-text">
+        <div class="menu-kicker">WORLD EMBED // 嵌套技能树</div>
+        <div class="menu-title" id="embed-title">嵌入整棵技能树</div>
+        <div class="derive-from" id="embed-from">选择一棵技能树，把它打包成一个节点放进当前树</div>
+      </div>
+      <button class="menu-close" id="embed-close" type="button" aria-label="关闭">✕</button>
+    </div>
+    <div class="menu-rule st2"></div>
+    <div class="embed-pick st3">
+      <div class="menu-label">选择技能树</div>
+      <div class="embed-list" id="embed-list"></div>
+      <div class="embed-empty" id="embed-empty" hidden>技能树库里还没有其他技能树，先去管理页导入一份吧。</div>
+    </div>
+    <div class="derive-field st4">
+      <label class="menu-label" for="embed-name">节点名称</label>
+      <input id="embed-name" class="derive-input" type="text" maxlength="12" autocomplete="off" spellcheck="false" placeholder="输入节点名称">
+    </div>
+    <div class="menu-row st5">
+      <div class="menu-label">色彩</div>
+      <div class="swatches" id="embed-swatches"></div>
+    </div>
+    <div class="derive-actions st6">
+      <button class="derive-cancel" id="embed-cancel" type="button">取消</button>
+      <button class="derive-confirm" id="embed-confirm" type="button" disabled>嵌入为节点</button>
+    </div>
+  </div>
+</div>
+
+<div id="layer-bar" class="layer-bar" aria-hidden="true">
+  <span class="layer-kicker">DEPTH NAV</span>
+  <div class="layer-crumbs" id="layer-crumbs"></div>
+  <span class="layer-count" id="layer-count"></span>
+  <button class="layer-unpack" id="unpack-btn" type="button" hidden title="解开包裹，还原原来的树">解包</button>
+  <button class="layer-unpack layer-delete" id="delete-pack-btn" type="button" hidden title="删除整个包裹及内部节点">删除包裹</button>
+</div>
+
+<div id="merge-bar" class="merge-bar" aria-hidden="true">
+  <div class="merge-info">
+    <span class="merge-kicker">MERGE MODE</span>
+    <span class="merge-count" id="merge-count">已选 0 个</span>
+  </div>
+  <div class="merge-btns">
+    <button class="merge-cancel" id="merge-cancel" type="button">取消</button>
+    <button class="merge-go" id="merge-go" type="button" disabled>合并推演</button>
+  </div>
+</div>
+
+<div id="pack-bar" class="merge-bar pack-bar" aria-hidden="true">
+  <div class="merge-info">
+    <span class="merge-kicker pack-kicker">PACK MODE</span>
+    <span class="merge-count" id="pack-sel-count">已选 0 个</span>
+  </div>
+  <div class="merge-btns">
+    <button class="merge-cancel" id="pack-cancel" type="button">取消</button>
+    <button class="merge-go pack-go" id="pack-go" type="button" disabled>打包选中</button>
+  </div>
+</div>
+
+<div id="undo-toast" class="undo-toast" aria-hidden="true">
+  <span class="undo-dot"></span>
+  <span id="undo-toast-text">已删除节点</span>
+  <button class="undo-btn" id="undo-btn" type="button">撤销</button>
+  <button class="undo-close" id="undo-close" type="button" aria-label="关闭">✕</button>
+</div>
+<div id="app-toast" class="app-toast" aria-hidden="true"></div>
+
+<div class="scanlines"></div>
+<div class="vignette"></div>
+<script src="scene.js?v=7"></script>
+<script src="app.js?v=26"></script>
+</body>
+</html>
