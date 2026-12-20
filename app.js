@@ -2205,6 +2205,7 @@
         if (!layer.set.has(p)) continue;
         const pm = metricsFor(p);
         const ps = screenOf(p, k);
+        if (Math.max(ps.x, cs.x) < -60 || Math.min(ps.x, cs.x) > W + 60 || Math.max(ps.y, cs.y) < -60 || Math.min(ps.y, cs.y) > H + 60) continue;
         let dx = cs.x - ps.x;
         let dy = cs.y - ps.y;
         const dist = Math.hypot(dx, dy);
@@ -2959,12 +2960,90 @@
     nctx.restore();
   }
 
+  // 远景整层批量绘制：按颜色合并 Path2D，近千节点也只描边几十次
+  function drawFarLayer(k) {
+    const corePaths = new Map();
+    const ringPaths = new Map();
+    const progPaths = new Map();
+    const cull = 60;
+    for (const n of layer.nodes) {
+      const ns = screenOf(n, k);
+      if (ns.x < -cull || ns.x > W + cull || ns.y < -cull || ns.y > H + cull) continue;
+      const m = metricsFor(n);
+      const dim = packSel.active && !packSel.set.has(n);
+      const { col, light } = nodeColors(n);
+      const key = col + '|' + (dim ? 'd' : 'n') + '|' + (n.isPack ? 'p' : 's');
+      let cp = corePaths.get(key);
+      if (!cp) { cp = new Path2D(); corePaths.set(key, cp); }
+      const coreR = Math.max(2.2, m.coreR * k);
+      cp.moveTo(ns.x + coreR, ns.y);
+      cp.arc(ns.x, ns.y, coreR, 0, TAU);
+      let rp = ringPaths.get(key);
+      if (!rp) { rp = new Path2D(); ringPaths.set(key, rp); }
+      const ringR = Math.max(coreR + 1.8, m.ringMid * k);
+      rp.moveTo(ns.x + ringR, ns.y);
+      rp.arc(ns.x, ns.y, ringR, 0, TAU);
+      if (n.shownProf > 0.4) {
+        const pk = light + '|' + ringR.toFixed(1);
+        let pp = progPaths.get(pk);
+        if (!pp) { pp = new Path2D(); progPaths.set(pk, pp); }
+        const a0 = -Math.PI / 2;
+        pp.moveTo(ns.x + Math.cos(a0) * ringR, ns.y + Math.sin(a0) * ringR);
+        pp.arc(ns.x, ns.y, ringR, a0, a0 + TAU * n.shownProf / 100);
+      }
+    }
+    nctx.save();
+    for (const [key, path] of corePaths) {
+      const [col, st, kind] = key.split('|');
+      nctx.globalAlpha = st === 'd' ? 0.25 : 0.92;
+      nctx.fillStyle = rgba(col, kind === 'p' ? 0.45 : 0.86);
+      nctx.fill(path);
+      if (kind === 'p') {
+        nctx.lineWidth = 1.2;
+        nctx.strokeStyle = rgba(col, 0.95);
+        nctx.stroke(path);
+      }
+    }
+    for (const [key, path] of ringPaths) {
+      const [col, st, kind] = key.split('|');
+      nctx.globalAlpha = st === 'd' ? 0.22 : 0.88;
+      nctx.lineWidth = 1;
+      nctx.strokeStyle = rgba(col, kind === 'p' ? 0.8 : 0.5);
+      nctx.stroke(path);
+    }
+    for (const [key, path] of progPaths) {
+      const [light] = key.split('|');
+      nctx.globalAlpha = 0.95;
+      nctx.lineWidth = 1.5;
+      nctx.strokeStyle = rgba(light, 0.95);
+      nctx.stroke(path);
+    }
+    if (layer.merge.active || packSel.active) {
+      nctx.lineWidth = 1.6;
+      nctx.strokeStyle = packSel.active ? 'rgba(251,191,36,0.95)' : 'rgba(125,211,252,0.95)';
+      for (const n of layer.nodes) {
+        const sel = packSel.active ? packSel.set.has(n) : layer.merge.selected.has(n);
+        if (!sel) continue;
+        const ns = screenOf(n, k);
+        const m = metricsFor(n);
+        nctx.beginPath();
+        nctx.arc(ns.x, ns.y, Math.max(5, m.ringMid * k + 3), 0, TAU);
+        nctx.stroke();
+      }
+    }
+    nctx.restore();
+  }
+
   function renderNodes(now) {
     nctx.clearRect(0, 0, W, H);
     const k = cam.scale;
     const t = now / 1000;
     drawEdges(now, k, t);
-    for (const n of layer.nodes) renderSingle(n, now, k, t);
+    if (k < 0.3) {
+      drawFarLayer(k);
+    } else {
+      for (const n of layer.nodes) renderSingle(n, now, k, t);
+    }
     drawMenuConnector(now, k, t);
   }
 
