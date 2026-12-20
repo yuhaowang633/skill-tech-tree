@@ -2,7 +2,7 @@
   'use strict';
 
   const TAU = Math.PI * 2;
-  const ZOOM_MIN = 0.4;
+  const ZOOM_MIN = 0.08;
   const ZOOM_MAX = 3.0;
 
   // 世界边界：初始就 3600×2400，之后跟着整棵树的范围自动外扩
@@ -178,7 +178,7 @@
 
   // ---------- 相机 ----------
   function minZoom() {
-    return Math.max(ZOOM_MIN, W / (world.r - world.l), H / (world.b - world.t));
+    return Math.max(ZOOM_MIN, Math.min(W / (world.r - world.l), H / (world.b - world.t)));
   }
 
   function clampCam(c) {
@@ -2211,11 +2211,11 @@
         nctx.moveTo(x0, y0);
         nctx.lineTo(ex, ey);
         nctx.globalAlpha = 0.16 * litBoost;
-        nctx.lineWidth = 8 * k;
+        nctx.lineWidth = Math.max(3, 8 * k);
         nctx.strokeStyle = grad;
         nctx.stroke();
         nctx.globalAlpha = 1;
-        nctx.lineWidth = 1.8 * k;
+        nctx.lineWidth = Math.max(1.05, 1.8 * k);
         nctx.strokeStyle = grad;
         nctx.stroke();
 
@@ -2226,17 +2226,17 @@
           const px = x0 + (x1 - x0) * ph;
           const py = y0 + (y1 - y0) * ph;
           nctx.beginPath();
-          nctx.arc(px, py, 5.5 * k, 0, TAU);
+          nctx.arc(px, py, Math.max(2.4, 5.5 * k), 0, TAU);
           nctx.fillStyle = rgba(cCol, 0.22 * fa);
           nctx.fill();
           nctx.beginPath();
-          nctx.arc(px, py, 2.1 * k, 0, TAU);
+          nctx.arc(px, py, Math.max(1.1, 2.1 * k), 0, TAU);
           nctx.fillStyle = rgba('#ffffff', 0.9 * fa);
           nctx.fill();
 
           // 指向子节点的箭头
-          const ah = 9 * k;
-          const aw = 5 * k;
+          const ah = Math.max(5, 9 * k);
+          const aw = Math.max(3, 5 * k);
           nctx.beginPath();
           nctx.moveTo(x1, y1);
           nctx.lineTo(x1 - dx * ah - dy * aw, y1 - dy * ah + dx * aw);
@@ -2266,6 +2266,42 @@
     ctx.closePath();
   }
 
+  // 远景简化绘制：超大技能树缩小时只画节点核心、外环与熟练度弧，保证性能与结构可读
+  function drawFarNode(n, m, sx, sy, k) {
+    const { col, light } = nodeColors(n);
+    const dim = packSel.active && !packSel.set.has(n);
+    nctx.save();
+    nctx.globalAlpha = dim ? 0.25 : 0.94;
+    const coreR = Math.max(2.2, m.coreR * k);
+    nctx.beginPath();
+    nctx.arc(sx, sy, coreR, 0, TAU);
+    nctx.fillStyle = rgba(col, 0.85);
+    nctx.fill();
+    nctx.lineWidth = Math.max(1, 1.4 * k);
+    nctx.strokeStyle = rgba(light, 0.9);
+    nctx.stroke();
+    const ringR = Math.max(coreR + 2.5, m.ringMid * k);
+    nctx.beginPath();
+    nctx.arc(sx, sy, ringR, 0, TAU);
+    nctx.lineWidth = Math.max(1, m.ringW * k * 0.8);
+    nctx.strokeStyle = rgba(col, 0.5);
+    nctx.stroke();
+    if (n.shownProf > 0) {
+      nctx.beginPath();
+      nctx.arc(sx, sy, ringR, -Math.PI / 2, -Math.PI / 2 + TAU * n.shownProf / 100);
+      nctx.strokeStyle = rgba(light, 0.95);
+      nctx.stroke();
+    }
+    if ((layer.merge.active && layer.merge.selected.has(n)) || (packSel.active && packSel.set.has(n))) {
+      nctx.beginPath();
+      nctx.arc(sx, sy, ringR + 3, 0, TAU);
+      nctx.lineWidth = 1.6;
+      nctx.strokeStyle = packSel.active ? 'rgba(251,191,36,0.9)' : 'rgba(125,211,252,0.95)';
+      nctx.stroke();
+    }
+    nctx.restore();
+  }
+
   // ---------- 包裹节点绘制 ----------
   function drawPackNode(n, now, k, t, m, sx, sy) {
     let bornAt = n.bornAt;
@@ -2282,6 +2318,25 @@
     const count = n.packLayer.nodes.length;
     const isWorld = !!n.isTreePack;
     const pulse = Math.sin(t * 1.8 + 0.6);
+
+    if (k < 0.3) {
+      nctx.save();
+      nctx.globalAlpha = 0.95;
+      nctx.beginPath();
+      nctx.arc(sx, sy, Math.max(3, m.coreR * k), 0, TAU);
+      nctx.fillStyle = rgba(col, 0.35);
+      nctx.fill();
+      nctx.lineWidth = Math.max(1.2, 1.8 * k);
+      nctx.strokeStyle = rgba(light, 0.95);
+      nctx.stroke();
+      nctx.beginPath();
+      nctx.arc(sx, sy, Math.max(5, m.ringMid * k), 0, TAU);
+      nctx.lineWidth = Math.max(1.2, m.ringW * k * 0.8);
+      nctx.strokeStyle = rgba(col, 0.75);
+      nctx.stroke();
+      nctx.restore();
+      return;
+    }
 
     nctx.save();
     nctx.globalAlpha = alpha;
@@ -2429,6 +2484,10 @@
     if (sx < -cull || sx > W + cull || sy < -cull || sy > H + cull) return;
     if (n.isPack) {
       drawPackNode(n, now, k, t, m, sx, sy);
+      return;
+    }
+    if (k < 0.3) {
+      drawFarNode(n, m, sx, sy, k);
       return;
     }
 
