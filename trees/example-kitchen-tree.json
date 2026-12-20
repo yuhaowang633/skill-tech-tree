@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "savedAt": 0,
+  "nodes": [
+    {
+      "id": 1,
+      "name": "厨房学徒",
+      "x": 0.0,
+      "y": 0.0,
+      "prof": 0,
+      "enough": false,
+      "color": "#f5f8ff",
+      "parents": [],
+      "actions": [],
+      "sizeKind": "skill",
+      "isPack": false,
+      "packLayerId": null
+    },
+    {
+      "id": 2,
+      "name": "洗手与备菜",
+      "x": -116.0,
+      "y": -226,
+      "prof": 0,
+      "enough": false,
+      "color": "#f5f8ff",
+      "parents": [
+        1
+      ],
+      "actions": [],
+      "sizeKind": "skill",
+      "isPack": false,
+      "packLayerId": null
+    },
+    {
+      "id": 3,
+      "name": "刀具与用火安全",
+      "x": 116.0,
+      "y": -226,
+      "prof": 0,
+      "enough": false,
+      "color": "#f5f8ff",
+      "parents": [
+        1
+      ],
+      "actions": [],
+      "sizeKind": "skill",
+      "isPack": false,
+      "packLayerId": null
+    },
+    {
+      "id": 4,
+      "name": "火候控制",
+      "x": 116.0,
+      "y": -452,
+      "prof": 0,
+      "enough": false,
+      "color": "#f5f8ff",
+      "parents": [
+        2,
+        3
+      ],
+      "actions": [
+        {
+          "id": "a0_heat",
+          "label": "提示火候口诀",
+          "type": "command",
+          "body": "toast 大火爆炒，小火慢炖"
+        }
+      ],
+      "sizeKind": "skill",
+      "isPack": false,
+      "packLayerId": null
+    },
+    {
+      "id": 5,
+      "name": "炒鸡蛋",
+      "x": 0.0,
+      "y": -678,
+      "prof": 0,
+      "enough": false,
+      "color": "#f5f8ff",
+      "parents": [
+        4
+      ],
+      "actions": [],
+      "sizeKind": "skill",
+      "isPack": false,
+      "packLayerId": null
+    },
+    {
+      "id": 6,
+      "name": "处理番茄",
+      "x": -116.0,
+      "y": -452,
+      "prof": 0,
+      "enough": false,
+      "color": "#f5f8ff",
+      "parents": [
+        2
+      ],
+      "actions": [],
+      "sizeKind": "skill",
+      "isPack": false,
+      "packLayerId": null
+    },
+    {
+      "id": 7,
+      "name": "番茄炒蛋",
+      "x": -116.0,
+      "y": -904,
+      "prof": 0,
+      "enough": false,
+      "color": "#f5f8ff",
+      "parents": [
+        5,
+        6
+      ],
+      "actions": [
+        {
+          "id": "a0_tomato_egg",
+          "label": "看参考做法",
+          "type": "link",
+          "body": "https://zh.wikipedia.org/wiki/番茄炒蛋"
+        }
+      ],
+      "sizeKind": "skill",
+      "isPack": false,
+      "packLayerId": null
+    },
+    {
+      "id": 8,
+      "name": "紫菜蛋花汤",
+      "x": 116.0,
+      "y": -904,
+      "prof": 0,
+      "enough": false,
+      "color": "#f5f8ff",
+      "parents": [
+        4,
+        5
+      ],
+      "actions": [],
+      "sizeKind": "skill",
+      "isPack": false,
+      "packLayerId": null
+    },
+    {
+      "id": 9,
+      "name": "一菜一汤",
+      "x": 0.0,
+      "y": -1130,
+      "prof": 0,
+      "enough": false,
+      "color": "#f5f8ff",
+      "parents": [
+        7,
+        8
+      ],
+      "actions": [],
+      "sizeKind": "skill",
+      "isPack": false,
+      "packLayerId": null
+    }
+  ],
+  "layers": [
+    {
+      "id": 0,
+      "depth": 0,
+      "parentLayerId": null,
+      "anchorId": null,
+      "crumbName": null,
+      "isPackLayer": false,
+      "ownerId": null,
+      "nodeIds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "redirects": [],
+      "cam": null,
+      "camT": null,
+      "camLog": 0
+    }
+  ],
+  "stack": [
+    0
+  ]
+}

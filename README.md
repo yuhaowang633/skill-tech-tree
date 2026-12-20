@@ -35,6 +35,34 @@
   - 导入别人做好的树时，点亮状态与熟练度归零（包裹结构保留），开始闯关。
 - **背景**
   - 纯黑背景上的幽蓝代码碎片场景：视差、滚轮缩放、拖拽平移、动态世界边界、分块渲染缓存与项目内贴图硬盘缓存（`.cache/sprites/`）。
+  - 支持超大技能树：缩到很小时自动切换远景简化绘制，可缩放查看整棵知识树全景。
+
+## 内置示例技能树
+
+仓库 `trees/` 下附带可直接导入的技能树 JSON：
+
+- `trees/math-from-kindergarten-to-higher.json`：**《数学：从幼儿园到高等数学》**，171 个知识点、395 条依赖关系，覆盖幼儿园（数数、比较、分类、图形、时间、货币）、小学（数与运算、分数小数百分数、几何、统计）、初中（有理数、整式分式、方程函数、几何证明、概率）、高中（集合函数、三角、数列、向量、圆锥曲线、导数积分、计数概率）到大学（数学分析、线性代数、概率统计、离散数学与数学基础），全部从「数学启蒙」按正确前置依赖生长，所有节点初始未点亮，可像打怪升级一样从零开始学习。
+- `trees/example-kitchen-tree.json`：一个 9 节点的「厨房入门」小示例，演示动作、合并前置与自动排版。
+
+导入方式：打开管理页 <http://127.0.0.1:8773/admin.html> 导入对应 JSON 并「设为当前」，或在命令行执行：
+
+```bash
+python3 examples/tree_builder.py import trees/math-from-kindergarten-to-higher.json --name "数学·从启蒙到高等" --activate
+```
+
+## 用代码创建技能树（给 AI / agent）
+
+完整说明见 [docs/AUTHORING.md](docs/AUTHORING.md)，包含数据结构、动作格式、依赖规则、导入接口和提示模板。
+
+- [examples/tree_builder.py](examples/tree_builder.py)：仅依赖 Python 标准库的建树工具（`TreeBuilder` 校验依赖环/可达性、自动分层排版、生成 JSON、命令行 validate/stats/import）。
+- [examples/example_tree.py](examples/example_tree.py)：最小建树案例（9 节点）。
+- [examples/math_tree.py](examples/math_tree.py)：完整案例——用代码定义 171 个数学知识点与 395 条依赖并生成上面的数学技能树。
+
+```bash
+python3 examples/math_tree.py                  # 重新生成并校验数学树 JSON
+python3 examples/example_tree.py --import      # 生成并导入示例小树
+python3 examples/tree_builder.py stats trees/math-from-kindergarten-to-higher.json
+```
 
 ## 运行
 
@@ -62,6 +90,9 @@ admin.html      管理页（导入导出 / 技能树库）
 admin.css       管理页样式
 admin.js        管理页逻辑
 server.py       本地 HTTP 服务：静态文件、贴图缓存、多技能树库读写
+examples/       用代码创建技能树的工具库与案例（tree_builder.py / example_tree.py / math_tree.py）
+docs/           AUTHORING.md：给其他 AI / agent 的建树指南
+trees/          生成的技能树 JSON（数学树、示例小树）
 LICENSE         GNU AGPL v3.0
 ```
 
